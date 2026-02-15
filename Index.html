@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yadav Transport Service</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#f5f5f5;
+}
+header{
+    padding:15px;
+    background:#2563eb;
+    color:white;
+    text-align:center;
+    font-size:18px;
+}
+#map{
+    height:45vh;
+    width:100%;
+}
+.card{
+    background:#fff;
+    margin-top:-20px;
+    border-radius:20px 20px 0 0;
+    padding:15px;
+}
+.row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+.dot{
+    width:10px;
+    height:10px;
+    background:green;
+    border-radius:50%;
+}
+input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+button{
+    width:100%;
+    padding:14px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:12px;
+    margin-top:15px;
+    font-size:16px;
+}
+.hidden{display:none;}
+.info{
+    margin-top:10px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>Yadav Transport Service</header>
+
+<div id="map"></div>
+
+<div class="card">
+    <div class="row">
+        <div class="dot"></div>
+        <div>
+            <b id="locationText">Select Pickup Location</b>
+            <div class="info" id="addressText">Move pin on map</div>
+        </div>
+    </div>
+
+    <input type="text" id="name" placeholder="Sender Name">
+    <input type="tel" id="mobile" placeholder="Mobile Number">
+
+    <div class="info" id="fareText">Fare: ₹0</div>
+
+    <button onclick="confirmLocation()">Confirm And Proceed</button>
+</div>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script>
+
+<script>
+let map, marker;
+let pickupLatLng = null;
+const RATE_PER_KM = 30;
+
+function initMap(){
+    const defaultLoc = {lat:30.7046, lng:76.7179};
+
+    map = new google.maps.Map(document.getElementById("map"),{
+        zoom:16,
+        center:defaultLoc
+    });
+
+    marker = new google.maps.Marker({
+        position:defaultLoc,
+        map:map,
+        draggable:true
+    });
+
+    pickupLatLng = defaultLoc;
+    getAddress(defaultLoc);
+
+    marker.addListener("dragend",()=>{
+        pickupLatLng = {
+            lat: marker.getPosition().lat(),
+            lng: marker.getPosition().lng()
+        };
+        getAddress(pickupLatLng);
+        calculateFare();
+    });
+}
+
+function getAddress(latlng){
+    const geocoder = new google.maps.Geocoder();
+    geocoder.geocode({location:latlng},(results,status)=>{
+        if(status==="OK"){
+            document.getElementById("addressText").innerText =
+                results[0].formatted_address;
+            document.getElementById("locationText").innerText =
+                "Pickup Location Confirmed";
+        }
+    });
+}
+
+function calculateFare(){
+    // demo distance (real system me drop add hoga)
+    let demoDistance = 5; // km
+    let fare = demoDistance * RATE_PER_KM;
+    document.getElementById("fareText").innerText =
+        "Fare: ₹" + fare;
+}
+
+function confirmLocation(){
+    const name = document.getElementById("name").value;
+    const mobile = document.getElementById("mobile").value;
+
+    if(!name || !mobile){
+        alert("Please enter name & mobile number");
+        return;
+    }
+
+    const bookingId = "YTS" + Date.now();
+
+    alert(
+        "Booking Confirmed!\n\n" +
+        "Booking ID: " + bookingId + "\n" +
+        "Fare shown above\n\n" +
+        "We will contact you shortly."
+    );
+}
+
+window.onload = initMap;
+</script>
+
+</body>
+</html>
